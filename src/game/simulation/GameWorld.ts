@@ -87,8 +87,8 @@ export class GameWorld {
   private createBaseStats(): PlayerStats {
     return {
       maxHp: 100,
-      damage: 14,
-      fireRate: 5.5,
+      damage: 18,
+      fireRate: 2.3,
       projectileSpeed: 760,
       projectileCount: 1,
       spreadDeg: 4,
@@ -175,9 +175,9 @@ export class GameWorld {
     this.wave = waveNum;
     this.waveTimer = 0;
     this.waveDuration = Math.min(36, 18 + waveNum * 1.4);
-    const baseCount = Math.round((8 + waveNum * 4.5) * this.spawnMultiplier);
+    const baseCount = Math.round((4 + waveNum * 2.5) * this.spawnMultiplier);
     this.waveEnemiesToSpawn = baseCount;
-    this.spawnCooldown = 0.4;
+    this.spawnCooldown = 0.65;
 
     const hasBoss = waveNum % 5 === 0;
     if (hasBoss) {
@@ -191,6 +191,7 @@ export class GameWorld {
     const card = this.draftOptions[index];
     if (!card) return false;
     card.apply(this.stats, this.player);
+    this.stats.fireRate *= 1.07;
     this.ownedCards[card.id] = (this.ownedCards[card.id] ?? 0) + 1;
     this.draftOptions = [];
     this.phase = 'playing';
@@ -356,85 +357,82 @@ export class GameWorld {
     this.spawnCooldown -= dt;
     if (this.spawnCooldown > 0) return;
 
-    const batch = this.wave >= 6 ? 2 : 1;
+    const batch = this.wave >= 7 ? 2 : 1;
     for (let i = 0; i < batch && this.waveEnemiesToSpawn > 0; i++) {
       const kind = this.pickEnemyKindForWave();
       this.spawnEnemy(kind);
       this.waveEnemiesToSpawn -= 1;
     }
 
-    const baseInterval = Math.max(0.18, (1.15 - this.wave * 0.06) / this.spawnMultiplier);
-    this.spawnCooldown = randomRange(baseInterval * 0.65, baseInterval * 1.2);
+    const baseInterval = Math.max(0.26, (1.65 - (this.wave - 1) * 0.085) / this.spawnMultiplier);
+    this.spawnCooldown = randomRange(baseInterval * 0.75, baseInterval * 1.25);
   }
 
   private pickEnemyKindForWave(): EnemyKind {
     const r = Math.random();
-    if (this.wave === 1) return r < 0.78 ? 'chaser' : 'shooter';
-    if (this.wave === 2) return r < 0.6 ? 'chaser' : r < 0.88 ? 'shooter' : 'bomber';
-    if (this.wave < 4) {
+    if (this.wave === 1) return 'chaser';
+    if (this.wave === 2) return r < 0.75 ? 'chaser' : 'shooter';
+    if (this.wave === 3) return r < 0.55 ? 'chaser' : r < 0.85 ? 'shooter' : 'bomber';
+    if (this.wave === 4) {
       if (r < 0.45) return 'chaser';
-      if (r < 0.72) return 'shooter';
+      if (r < 0.73) return 'shooter';
       if (r < 0.88) return 'bomber';
       return 'tank';
     }
-    if (r < 0.36) return 'chaser';
-    if (r < 0.58) return 'shooter';
-    if (r < 0.75) return 'radial';
+    if (r < 0.35) return 'chaser';
+    if (r < 0.59) return 'shooter';
+    if (r < 0.74) return 'radial';
     if (r < 0.88) return 'bomber';
     return 'tank';
   }
 
   private spawnEnemy(kind: EnemyKind): void {
-    const scale = 1 + (this.wave - 1) * 0.26 + Math.pow(Math.max(0, this.wave - 3), 1.35) * 0.08;
-    const fromTop = Math.random() < 0.35;
-    const x = fromTop
-      ? randomRange(80, ARENA_WIDTH - 80)
-      : Math.random() < 0.5
-        ? -24
-        : ARENA_WIDTH + 24;
-    const y = fromTop ? -24 : randomRange(70, GROUND_Y - 90);
+    const scale = 1 + (this.wave - 1) * 0.16 + Math.pow(Math.max(0, this.wave - 4), 1.25) * 0.05;
 
     let radius = 16;
-    let hp = 26 * scale;
-    let speed = 135 + Math.min(130, this.wave * 7);
-    let damage = 12 + Math.floor(this.wave * 1.2);
+    let hp = 18 * scale;
+    let speed = 86 + Math.min(125, (this.wave - 1) * 9);
+    let damage = 8 + Math.floor((this.wave - 1) * 1.1);
     let soulValue = 1;
 
     switch (kind) {
       case 'shooter':
         radius = 18;
-        hp = 34 * scale;
-        speed = 95 + Math.min(70, this.wave * 4);
+        hp = 24 * scale;
+        speed = 76 + Math.min(65, (this.wave - 1) * 5);
         soulValue = 2;
         break;
       case 'radial':
         radius = 21;
-        hp = 52 * scale;
-        speed = 72;
+        hp = 38 * scale;
+        speed = 64 + Math.min(40, (this.wave - 1) * 3);
         soulValue = 3;
         break;
       case 'tank':
         radius = 28;
-        hp = 115 * scale;
-        speed = 62;
-        damage = 20 + Math.floor(this.wave * 1.6);
+        hp = 78 * scale;
+        speed = 52 + Math.min(35, (this.wave - 1) * 2.5);
+        damage = 14 + Math.floor((this.wave - 1) * 1.4);
         soulValue = 4;
         break;
       case 'bomber':
         radius = 15;
-        hp = 20 * scale;
-        speed = 215 + Math.min(110, this.wave * 6);
-        damage = 18;
+        hp = 14 * scale;
+        speed = 155 + Math.min(115, (this.wave - 1) * 8);
+        damage = 12 + Math.floor((this.wave - 1) * 1.1);
         soulValue = 2;
         break;
       case 'boss':
         radius = 44;
-        hp = 680 * scale;
-        speed = 75;
-        damage = 24 + Math.floor(this.wave * 1.5);
+        hp = 420 * scale;
+        speed = 68;
+        damage = 16 + Math.floor((this.wave - 1) * 1.3);
         soulValue = 25;
         break;
     }
+
+    const x = randomRange(64, ARENA_WIDTH - 64);
+    const y = -radius - randomRange(10, 36);
 
     let enemy = this.enemies.find((e) => !e.active);
     if (!enemy) {
@@ -473,7 +471,7 @@ export class GameWorld {
     enemy.speed = speed;
     enemy.damage = damage;
     enemy.soulValue = soulValue;
-    enemy.shootTimer = randomRange(0.9, 2.0);
+    enemy.shootTimer = randomRange(1.5, 2.7);
     enemy.phaseTimer = 0;
     enemy.hitFlashTimer = 0;
     enemy.seed = Math.random() * 100;
@@ -563,29 +561,31 @@ export class GameWorld {
         e.vy = (ny * radialPush + nx * strafe * 0.75) * e.speed;
 
         e.shootTimer -= dt;
-        if (e.shootTimer <= 0) {
+        if (e.shootTimer <= 0 && e.y > CEILING_Y + e.radius + 10) {
           if (e.kind === 'shooter') {
-            e.shootTimer = Math.max(1.1, 2.3 - this.wave * 0.05);
+            e.shootTimer = Math.max(1.2, 2.7 - (this.wave - 1) * 0.06);
             const aim = Math.atan2(dy, dx);
+            const shotSpeed = 205 + Math.min(135, (this.wave - 1) * 10);
             this.spawnProjectile({
               fromPlayer: false,
               isSplit: false,
               x: e.x,
               y: e.y,
-              vx: Math.cos(aim) * 290,
-              vy: Math.sin(aim) * 290,
+              vx: Math.cos(aim) * shotSpeed,
+              vy: Math.sin(aim) * shotSpeed,
               radius: 7,
               damage: e.damage,
               isCrit: false,
               pierceLeft: 0,
               bounceLeft: 0,
               homing: 0,
-              maxLife: 4.5,
+              maxLife: 4.8,
             });
           } else {
-            e.shootTimer = Math.max(1.6, 3.0 - this.wave * 0.05);
+            e.shootTimer = Math.max(1.8, 3.2 - (this.wave - 1) * 0.06);
             const ringCount = 8;
             const offset = e.phaseTimer;
+            const shotSpeed = 185 + Math.min(90, (this.wave - 1) * 7);
             for (let k = 0; k < ringCount; k++) {
               const a = offset + (k * Math.PI * 2) / ringCount;
               this.spawnProjectile({
@@ -593,15 +593,15 @@ export class GameWorld {
                 isSplit: false,
                 x: e.x,
                 y: e.y,
-                vx: Math.cos(a) * 220,
-                vy: Math.sin(a) * 220,
+                vx: Math.cos(a) * shotSpeed,
+                vy: Math.sin(a) * shotSpeed,
                 radius: 6,
                 damage: e.damage,
                 isCrit: false,
                 pierceLeft: 0,
                 bounceLeft: 0,
                 homing: 0,
-                maxLife: 4.5,
+                maxLife: 4.8,
               });
             }
           }
@@ -616,8 +616,8 @@ export class GameWorld {
         e.vy = (bdy / bdist) * Math.min(e.speed, bdist * 2);
 
         e.shootTimer -= dt;
-        if (e.shootTimer <= 0) {
-          e.shootTimer = 1.15;
+        if (e.shootTimer <= 0 && e.y > CEILING_Y + e.radius + 10) {
+          e.shootTimer = 1.35;
           const pattern = Math.floor(e.phaseTimer / 3) % 2;
           if (pattern === 0) {
             const count = 12;
@@ -629,8 +629,8 @@ export class GameWorld {
                 isSplit: false,
                 x: e.x,
                 y: e.y,
-                vx: Math.cos(a) * 245,
-                vy: Math.sin(a) * 245,
+                vx: Math.cos(a) * 215,
+                vy: Math.sin(a) * 215,
                 radius: 8,
                 damage: e.damage,
                 isCrit: false,
@@ -649,8 +649,8 @@ export class GameWorld {
                 isSplit: false,
                 x: e.x,
                 y: e.y,
-                vx: Math.cos(a) * 330,
-                vy: Math.sin(a) * 330,
+                vx: Math.cos(a) * 275,
+                vy: Math.sin(a) * 275,
                 radius: 8,
                 damage: e.damage,
                 isCrit: false,
@@ -664,10 +664,10 @@ export class GameWorld {
         }
       }
 
-      e.x += e.vx * dt;
+      e.x = clamp(e.x + e.vx * dt, e.radius + 8, ARENA_WIDTH - e.radius - 8);
       e.y += e.vy * dt;
 
-      if (e.x > 40 && e.x < ARENA_WIDTH - 40) {
+      if (e.y >= CEILING_Y + e.radius) {
         e.y = clamp(e.y, CEILING_Y + e.radius, GROUND_Y - e.radius);
       }
 

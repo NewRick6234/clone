@@ -37,6 +37,9 @@ export const CardDraftModal: React.FC<Props> = ({
             <h2 style={{ margin: '4px 0 0', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Sparkles size={20} color="#fde047" /> Escolha um Poder Arcano
             </h2>
+            <div style={{ fontSize: 12, opacity: 0.72, marginTop: 4 }}>
+              Toda carta escolhida também concede +7% de velocidade de tiro.
+            </div>
           </div>
 
           <button className="btn" disabled={rerollsLeft <= 0} onClick={onReroll}>
