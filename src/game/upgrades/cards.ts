@@ -29,23 +29,23 @@ export const CARD_CATALOG: CardDefinition[] = [
   {
     id: 'rapid_fire',
     name: 'Gatilho Etéreo',
-    description: '+28% velocidade de ataque.',
+    description: '+10% velocidade de ataque.',
     rarity: 'common',
     tag: 'CADÊNCIA',
     accent: '#22d3ee',
     apply: (s) => {
-      s.fireRate *= 1.28;
+      s.fireRate *= 1.10;
     },
   },
   {
     id: 'arcane_might',
     name: 'Poder do Brujo',
-    description: '+35% de dano base em todos os feitiços.',
+    description: '+12% de dano base em todos os feitiços.',
     rarity: 'common',
     tag: 'DANO',
     accent: '#f43f5e',
     apply: (s) => {
-      s.damage *= 1.35;
+      s.damage *= 1.12;
     },
   },
   {
@@ -77,25 +77,15 @@ export const CARD_CATALOG: CardDefinition[] = [
   {
     id: 'bounce',
     name: 'Ecos da Arena',
-    description: 'Projéteis ricocheteiam +2 vezes nas paredes, teto e chão.',
+    description: 'Projéteis ricocheteiam +1 vezes nas paredes, teto e chão.',
     rarity: 'rare',
     tag: 'RICOCHETE',
     accent: '#34d399',
     apply: (s) => {
-      s.bounce += 2;
+      s.bounce += 1;
     },
   },
-  {
-    id: 'homing',
-    name: 'Olhos Perseguidores',
-    description: 'Projéteis fazem curva buscando o inimigo mais próximo.',
-    rarity: 'epic',
-    tag: 'TELEGUIADO',
-    accent: '#c084fc',
-    apply: (s) => {
-      s.homing += 4.2;
-    },
-  },
+   
   {
     id: 'chain_lightning',
     name: 'Ira da Tormenta',
@@ -180,25 +170,25 @@ export const CARD_CATALOG: CardDefinition[] = [
   {
     id: 'giant_orbs',
     name: 'Esferas Colunares',
-    description: '+35% tamanho dos projéteis e +20% de dano.',
+    description: '+35% tamanho dos projéteis e +10% de dano.',
     rarity: 'common',
     tag: 'TAMANHO',
     accent: '#f472b6',
     apply: (s) => {
       s.projectileSize *= 1.35;
-      s.damage *= 1.2;
+      s.damage *= 1.1;
     },
   },
   {
     id: 'velocity',
     name: 'Vento Cortante',
-    description: '+35% velocidade dos projéteis e +12% cadência.',
+    description: '+5% velocidade dos projéteis e +5% cadência.',
     rarity: 'common',
     tag: 'VELOCIDADE',
     accent: '#93c5fd',
     apply: (s) => {
-      s.projectileSpeed *= 1.35;
-      s.fireRate *= 1.12;
+      s.projectileSpeed *= 1.05;
+      s.fireRate *= 1.05;
     },
   },
   {
@@ -228,12 +218,12 @@ export const CARD_CATALOG: CardDefinition[] = [
   {
     id: 'berserk',
     name: 'Fúria do Abismo',
-    description: 'Ganha até +80% de cadência de tiro quanto menor for sua vida.',
+    description: 'Ganha até +50% de cadência de tiro quanto menor for sua vida.',
     rarity: 'rare',
     tag: 'FÚRIA',
     accent: '#f97316',
     apply: (s) => {
-      s.berserkFactor += 0.8;
+      s.berserkFactor += 0.5;
     },
   },
   {
